@@ -64,7 +64,6 @@ class _HomePageState extends State<HomePage> {
     });
   }
 
-
   @override
   void dispose() {
     _scrollController.removeListener(_onScroll);
@@ -194,99 +193,102 @@ class _HomePageState extends State<HomePage> {
                       return a.compareTo(b);
                     });
 
-                  final List<List<String>> folderRows = [];
-                  for (int i = 0; i < sortedGroupKeys.length; i += 2) {
-                    folderRows.add(sortedGroupKeys.sublist(i, (i + 2 > sortedGroupKeys.length) ? sortedGroupKeys.length : i + 2));
-                  }
-
                   return ListView.builder(
                     controller: _scrollController,
                     scrollCacheExtent: ScrollCacheExtent.pixels(600.0),
                     padding: EdgeInsets.fromLTRB(16, 0, 16, listBottomPadding),
-                    itemCount: folderRows.length,
-                    itemBuilder: (context, rowIndex) {
-                      final row = folderRows[rowIndex];
-                      final firstFolder = row[0];
-                      final secondFolder = row.length > 1 ? row[1] : null;
+                    itemCount: sortedGroupKeys.length,
+                    itemBuilder: (context, index) {
+                      final String folderName = sortedGroupKeys[index];
+                      final bool isExpanded = _openGroupName == folderName;
+                      final bool isClosing = _lastClosingGroupName == folderName;
 
-                      final bool isFirstExpanded = _openGroupName == firstFolder;
-                      final bool isSecondExpanded = secondFolder != null && _openGroupName == secondFolder;
-                      final bool isRowExpanded = isFirstExpanded || isSecondExpanded;
-
-                      final bool isFirstClosing = _lastClosingGroupName == firstFolder;
-                      final bool isSecondClosing = secondFolder != null && _lastClosingGroupName == secondFolder;
-
-                      // Mantém em cache a lista de episódios da pasta da linha para animar suavemente ao fechar
-                      for (final f in [firstFolder, ?secondFolder]) {
-                        if (groupedEpisodes[f] != null) {
-                          _lastGroupEpisodes[f] = [...groupedEpisodes[f]!]..sort((a, b) => a.title.toLowerCase().compareTo(b.title.toLowerCase()));
-                        }
+                      if (groupedEpisodes[folderName] != null) {
+                        _lastGroupEpisodes[folderName] = [...groupedEpisodes[folderName]!]
+                          ..sort((a, b) => a.title.toLowerCase().compareTo(b.title.toLowerCase()));
                       }
 
-                      // Se a linha estiver aberta, usa a pasta aberta.
-                      // Se estiver fechando esta linha, usa a pasta que estava aberta nesta linha.
-                      final String? activeFolder = isFirstExpanded
-                          ? firstFolder
-                          : (isSecondExpanded ? secondFolder : (isFirstClosing ? firstFolder : (isSecondClosing ? secondFolder : null)));
-
-                      final List<Episode> displayEpisodes = (activeFolder != null ? _lastGroupEpisodes[activeFolder] : null) ?? const [];
+                      final List<Episode> displayEpisodes = ((isExpanded || isClosing) ? _lastGroupEpisodes[folderName] : null) ?? const [];
+                      final int episodeCount = groupedEpisodes[folderName]?.length ?? 0;
 
                       return Padding(
                         padding: const EdgeInsets.only(bottom: 8),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            Row(
-                              children: [
-                                Expanded(
-                                  child: FolderGridCard(
-                                    groupName: firstFolder,
-                                    episodeCount: groupedEpisodes[firstFolder]?.length ?? 0,
-                                    isSelected: isFirstExpanded,
-                                    onTap: () => _toggleGroup(firstFolder),
-                                  ),
-                                ),
-                                const SizedBox(width: 8),
-                                Expanded(
-                                  child: secondFolder != null
-                                      ? FolderGridCard(
-                                          groupName: secondFolder,
-                                          episodeCount: groupedEpisodes[secondFolder]?.length ?? 0,
-                                          isSelected: isSecondExpanded,
-                                          onTap: () => _toggleGroup(secondFolder),
-                                        )
-                                      : const SizedBox.shrink(),
-                                ),
-                              ],
-                            ),
-                            ClipRect(
-                              child: AnimatedAlign(
-                                duration: const Duration(milliseconds: 300),
-                                curve: Curves.easeInOut,
-                                alignment: Alignment.topCenter,
-                                heightFactor: isRowExpanded ? 1.0 : 0.0,
+                        child: Material(
+                          color: isExpanded ? cs.surfaceContainer : cs.surfaceContainer,
+                          borderRadius: BorderRadius.circular(AppValues.defaultBorderRadius),
+                          clipBehavior: Clip.antiAlias,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              InkWell(
+                                onTap: () => _toggleGroup(folderName),
                                 child: Padding(
-                                  padding: const EdgeInsets.fromLTRB(0, 8, 0, 2),
-                                  child: SegmentedWidgetList(
-                                    largeRadius: AppValues.defaultBorderRadius,
-                                    smallRadius: AppValues.innerBorderRadius,
-                                    gap: AppValues.tileGap,
+                                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                                  child: Row(
                                     children: [
-                                      for (final ep in displayEpisodes)
-                                        EpisodeCard(
-                                          episode: ep,
-                                          playing: listState.currentEpisode?.filePath == ep.filePath,
-                                          isGroupFoldersView: true,
-                                          borderRadius: BorderRadius.zero,
-                                          onTap: () => _openPlayer(context, ep),
-                                          onLongPress: () => _onEpisodeLongPress(ep),
+                                      Container(
+                                        width: 40,
+                                        height: 40,
+                                        decoration: BoxDecoration(
+                                          color: isExpanded ? cs.primaryContainer : cs.surfaceContainerHighest,
+                                          borderRadius: BorderRadius.circular(12),
                                         ),
+                                        child: Icon(Icons.folder_outlined, size: 25, color: isExpanded ? cs.onPrimaryContainer : cs.onSurface),
+                                      ),
+                                      const SizedBox(width: 14),
+                                      Expanded(
+                                        child: Text(
+                                          folderName,
+                                          style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700, color: cs.onSurface),
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                      ),
+                                      const SizedBox(width: 8),
+                                      Text(
+                                        '$episodeCount ${episodeCount == 1 ? 'episódio' : 'episódios'}',
+                                        style: Theme.of(
+                                          context,
+                                        ).textTheme.bodySmall?.copyWith(color: cs.onSurfaceVariant, fontWeight: FontWeight.w700),
+                                      ),
+                                      const SizedBox(width: 6),
+                                      AnimatedRotation(
+                                        turns: isExpanded ? 0.5 : 0.0,
+                                        duration: const Duration(milliseconds: 200),
+                                        child: Icon(Icons.keyboard_arrow_down_rounded, color: cs.onSurface.withValues(alpha: 0.7)),
+                                      ),
                                     ],
                                   ),
                                 ),
                               ),
-                            ),
-                          ],
+                              ClipRect(
+                                child: AnimatedAlign(
+                                  duration: const Duration(milliseconds: 300),
+                                  curve: Curves.easeInOut,
+                                  alignment: Alignment.topCenter,
+                                  heightFactor: isExpanded ? 1.0 : 0.0,
+                                  child: Padding(
+                                    padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
+                                    child: Column(
+                                      children: [
+                                        for (final ep in displayEpisodes)
+                                          Padding(
+                                            padding: const EdgeInsets.only(top: 8),
+                                            child: EpisodeCard(
+                                              episode: ep,
+                                              playing: listState.currentEpisode?.filePath == ep.filePath,
+                                              isGroupFoldersView: true,
+                                              onTap: () => _openPlayer(context, ep),
+                                              onLongPress: () => _onEpisodeLongPress(ep),
+                                            ),
+                                          ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       );
                     },
