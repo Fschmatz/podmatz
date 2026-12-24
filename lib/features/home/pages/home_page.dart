@@ -1,7 +1,6 @@
 import 'package:permission_handler/permission_handler.dart';
 import 'package:podmatz/podmatz.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class HomePage extends StatefulWidget {
@@ -12,63 +11,12 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> {
-  String? _openGroupName;
-  String? _lastClosingGroupName;
-  final Map<String, List<Episode>> _lastGroupEpisodes = {};
-  final ScrollController _scrollController = ScrollController();
-  double? _lockedScrollOffset;
-  bool _suppressScrollLock = false;
-
   @override
   void initState() {
     super.initState();
-    _scrollController.addListener(_onScroll);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       Permission.notification.request();
     });
-  }
-
-  /// Keeps the scroll position locked while a group is animating open/closed.
-  /// Prevents ListView from drifting when item heights change mid-layout.
-  void _onScroll() {
-    if (_lockedScrollOffset == null || !_scrollController.hasClients || _suppressScrollLock) return;
-    final target = _lockedScrollOffset!;
-    if ((_scrollController.offset - target).abs() > 0.5) {
-      _suppressScrollLock = true;
-      _scrollController.jumpTo(target.clamp(_scrollController.position.minScrollExtent, _scrollController.position.maxScrollExtent));
-      _suppressScrollLock = false;
-    }
-  }
-
-  void _toggleGroup(String groupName) {
-    final isExpanded = _openGroupName == groupName;
-    // Lock the scroll at the current position before the expansion
-    _lockedScrollOffset = _scrollController.hasClients ? _scrollController.offset : null;
-    setState(() {
-      if (isExpanded) {
-        _lastClosingGroupName = groupName;
-        _openGroupName = null;
-      } else {
-        _lastClosingGroupName = _openGroupName;
-        _openGroupName = groupName;
-      }
-    });
-    // Release the lock after the animation finishes
-    Future.delayed(const Duration(milliseconds: 350), () {
-      if (mounted) {
-        _lockedScrollOffset = null;
-        if (_lastClosingGroupName != null) {
-          setState(() => _lastClosingGroupName = null);
-        }
-      }
-    });
-  }
-
-  @override
-  void dispose() {
-    _scrollController.removeListener(_onScroll);
-    _scrollController.dispose();
-    super.dispose();
   }
 
   void _openPlayer(BuildContext context, Episode episode) {
@@ -97,7 +45,6 @@ class _HomePageState extends State<HomePage> {
 
         if (state.isLoading) {
           return Scaffold(
-            backgroundColor: cs.surface,
             appBar: const HomeAppBar(),
             body: const Center(child: CircularProgressIndicator()),
           );
@@ -105,7 +52,6 @@ class _HomePageState extends State<HomePage> {
 
         if (state.folderPath == null || episodes.isEmpty) {
           return Scaffold(
-            backgroundColor: cs.surface,
             appBar: const HomeAppBar(),
             body: Center(
               child: Padding(
@@ -142,7 +88,6 @@ class _HomePageState extends State<HomePage> {
         }
 
         return Scaffold(
-          backgroundColor: cs.surface,
           appBar: const HomeAppBar(),
           body: Stack(
             children: [
@@ -160,138 +105,21 @@ class _HomePageState extends State<HomePage> {
                   final double listBottomPadding = BottomPadding.of(context) + (hasPlayer ? 136 : 16);
 
                   if (!listState.groupFoldersView) {
-                    return ListView.builder(
-                      scrollCacheExtent: ScrollCacheExtent.pixels(600.0),
-                      padding: EdgeInsets.fromLTRB(16, 0, 16, listBottomPadding),
-                      itemCount: listEpisodes.length,
-                      itemBuilder: (context, index) {
-                        final Episode ep = listEpisodes[index];
-                        final bool isCurrent = listState.currentEpisode?.filePath == ep.filePath;
-                        return Padding(
-                          padding: const EdgeInsets.only(bottom: 8),
-                          child: EpisodeCard(
-                            episode: ep,
-                            playing: isCurrent,
-                            isGroupFoldersView: false,
-                            onTap: () => _openPlayer(context, ep),
-                            onLongPress: () => _onEpisodeLongPress(ep),
-                          ),
-                        );
-                      },
+                    return HomeList(
+                      episodes: listEpisodes,
+                      currentEpisodeFilePath: listState.currentEpisode?.filePath,
+                      bottomPadding: listBottomPadding,
+                      onEpisodeTap: (ep) => _openPlayer(context, ep),
+                      onEpisodeLongPress: _onEpisodeLongPress,
                     );
                   }
 
-                  final Map<String, List<Episode>> groupedEpisodes = {};
-                  for (final ep in listEpisodes) {
-                    final groupName = ep.channel.isNotEmpty ? ep.channel : AppValues.rootFolderName;
-                    groupedEpisodes.putIfAbsent(groupName, () => []).add(ep);
-                  }
-                  final sortedGroupKeys = groupedEpisodes.keys.toList()
-                    ..sort((a, b) {
-                      if (a == AppValues.rootFolderName) return 1;
-                      if (b == AppValues.rootFolderName) return -1;
-                      return a.compareTo(b);
-                    });
-
-                  return ListView.builder(
-                    controller: _scrollController,
-                    scrollCacheExtent: ScrollCacheExtent.pixels(600.0),
-                    padding: EdgeInsets.fromLTRB(16, 0, 16, listBottomPadding),
-                    itemCount: sortedGroupKeys.length,
-                    itemBuilder: (context, index) {
-                      final String folderName = sortedGroupKeys[index];
-                      final bool isExpanded = _openGroupName == folderName;
-                      final bool isClosing = _lastClosingGroupName == folderName;
-
-                      if (groupedEpisodes[folderName] != null) {
-                        _lastGroupEpisodes[folderName] = [...groupedEpisodes[folderName]!]
-                          ..sort((a, b) => a.title.toLowerCase().compareTo(b.title.toLowerCase()));
-                      }
-
-                      final List<Episode> displayEpisodes = ((isExpanded || isClosing) ? _lastGroupEpisodes[folderName] : null) ?? const [];
-                      final int episodeCount = groupedEpisodes[folderName]?.length ?? 0;
-
-                      return Padding(
-                        padding: const EdgeInsets.only(bottom: 8),
-                        child: Material(
-                          color: isExpanded ? cs.surfaceContainer : cs.surfaceContainer,
-                          borderRadius: BorderRadius.circular(AppValues.defaultBorderRadius),
-                          clipBehavior: Clip.antiAlias,
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              InkWell(
-                                onTap: () => _toggleGroup(folderName),
-                                child: Padding(
-                                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                                  child: Row(
-                                    children: [
-                                      Container(
-                                        width: 40,
-                                        height: 40,
-                                        decoration: BoxDecoration(
-                                          color: isExpanded ? cs.primaryContainer : cs.surfaceContainerHighest,
-                                          borderRadius: BorderRadius.circular(12),
-                                        ),
-                                        child: Icon(Icons.folder_outlined, size: 25, color: isExpanded ? cs.onPrimaryContainer : cs.onSurface),
-                                      ),
-                                      const SizedBox(width: 14),
-                                      Expanded(
-                                        child: Text(
-                                          folderName,
-                                          style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700, color: cs.onSurface),
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                        ),
-                                      ),
-                                      const SizedBox(width: 8),
-                                      Text(
-                                        '$episodeCount ${episodeCount == 1 ? 'episódio' : 'episódios'}',
-                                        style: Theme.of(
-                                          context,
-                                        ).textTheme.bodySmall?.copyWith(color: cs.onSurfaceVariant, fontWeight: FontWeight.w700),
-                                      ),
-                                      const SizedBox(width: 6),
-                                      AnimatedRotation(
-                                        turns: isExpanded ? 0.5 : 0.0,
-                                        duration: const Duration(milliseconds: 200),
-                                        child: Icon(Icons.keyboard_arrow_down_rounded, color: cs.onSurface.withValues(alpha: 0.7)),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                              ClipRect(
-                                child: AnimatedAlign(
-                                  duration: const Duration(milliseconds: 300),
-                                  curve: Curves.easeInOut,
-                                  alignment: Alignment.topCenter,
-                                  heightFactor: isExpanded ? 1.0 : 0.0,
-                                  child: Padding(
-                                    padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
-                                    child: Column(
-                                      children: [
-                                        for (final ep in displayEpisodes)
-                                          Padding(
-                                            padding: const EdgeInsets.only(top: 8),
-                                            child: EpisodeCard(
-                                              episode: ep,
-                                              playing: listState.currentEpisode?.filePath == ep.filePath,
-                                              isGroupFoldersView: true,
-                                              onTap: () => _openPlayer(context, ep),
-                                              onLongPress: () => _onEpisodeLongPress(ep),
-                                            ),
-                                          ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      );
-                    },
+                  return HomeFolderList(
+                    episodes: listEpisodes,
+                    currentEpisodeFilePath: listState.currentEpisode?.filePath,
+                    bottomPadding: listBottomPadding,
+                    onEpisodeTap: (ep) => _openPlayer(context, ep),
+                    onEpisodeLongPress: _onEpisodeLongPress,
                   );
                 },
               ),

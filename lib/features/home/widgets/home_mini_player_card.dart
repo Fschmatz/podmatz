@@ -34,8 +34,8 @@ class HomeMiniPlayerCard extends StatelessWidget {
     final String posStr = position.minutesLabel;
     final String remainingStr = timeLeft.minutesLabel;
     final String totalStr = totalTime != null && totalTime!.inSeconds > 0 ? totalTime!.minutesLabel : '--:--';
-    final Color backgroundColor = cs.primaryContainer;
-    final Color foregroundColor = cs.onPrimaryContainer;
+    final Color backgroundColor = cs.onTertiaryContainer;
+    final Color foregroundColor = cs.tertiaryContainer;
     final double textOpacity = 0.5;
 
     return Container(
@@ -98,7 +98,7 @@ class HomeMiniPlayerCard extends StatelessWidget {
                 ),
                 12.gap,
                 Material(
-                  color: cs.primary,
+                  color: cs.tertiaryContainer,
                   shape: MaterialShapeBorder(shape: ShapeValues.heroButtonShape),
                   clipBehavior: Clip.antiAlias,
                   child: InkWell(
@@ -106,7 +106,7 @@ class HomeMiniPlayerCard extends StatelessWidget {
                     child: SizedBox(
                       width: 60,
                       height: 60,
-                      child: Icon(playing ? Icons.pause_rounded : Icons.play_arrow_rounded, color: cs.onPrimary, size: playing ? 30 : 32),
+                      child: Icon(playing ? Icons.pause_rounded : Icons.play_arrow_rounded, color: cs.onTertiaryContainer, size: playing ? 30 : 32),
                     ),
                   ),
                 ),

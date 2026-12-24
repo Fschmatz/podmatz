@@ -38,7 +38,7 @@ class _EpisodeCardState extends State<EpisodeCard> {
     return Container(
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        color: widget.playing ? cs.primaryContainer.withValues(alpha: 0.5) : cs.surfaceContainerHighest,
+        color: widget.playing ? cs.primaryContainer.withValues(alpha: 0.5) : cs.surfaceContainerHigh,
         borderRadius: effectiveRadius,
       ),
       child: Stack(

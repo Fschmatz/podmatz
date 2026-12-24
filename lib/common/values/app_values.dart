@@ -1,6 +1,6 @@
 abstract final class AppValues {
   static const String title = 'Podmatz';
-  static const String version = '1.3.6';
+  static const String version = '1.3.7';
   static const String rootFolderName = 'Vários';
 
   // Presets
