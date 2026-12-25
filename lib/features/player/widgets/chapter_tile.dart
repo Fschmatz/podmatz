@@ -7,7 +7,6 @@ class ChapterTile extends StatelessWidget {
     required this.chapter,
     required this.index,
     required this.isActive,
-    required this.scheme,
     required this.onTap,
     this.onEdit,
     this.onDelete,
@@ -16,14 +15,13 @@ class ChapterTile extends StatelessWidget {
   final Chapter chapter;
   final int index;
   final bool isActive;
-  final ColorScheme scheme;
   final VoidCallback onTap;
   final VoidCallback? onEdit;
   final VoidCallback? onDelete;
 
   @override
   Widget build(BuildContext context) {
-    final ColorScheme cs = scheme;
+    final ColorScheme cs = Theme.of(context).colorScheme;
     final TextTheme tt = Theme.of(context).textTheme;
 
     return Material(

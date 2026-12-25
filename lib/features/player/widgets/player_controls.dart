@@ -4,21 +4,15 @@ import 'package:flutter/material.dart';
 class PlayerControls extends StatelessWidget {
   const PlayerControls({
     super.key,
-    required this.scheme,
     required this.playing,
     required this.onPlayPause,
-    this.fav = false,
-    this.onFav,
     this.onSeekForward,
     this.onSeekBackward,
     this.seekIntervalSeconds = 15,
   });
 
-  final ColorScheme scheme;
   final bool playing;
-  final bool fav;
   final VoidCallback onPlayPause;
-  final VoidCallback? onFav;
   final VoidCallback? onSeekForward;
   final VoidCallback? onSeekBackward;
   final int seekIntervalSeconds;
@@ -28,7 +22,7 @@ class PlayerControls extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ColorScheme cs = scheme;
+    final ColorScheme cs = Theme.of(context).colorScheme;
     final Color tonal = cs.surfaceContainerHighest;
 
     return LayoutBuilder(
@@ -55,7 +49,7 @@ class PlayerControls extends StatelessWidget {
               SizedBox(
                 width: heroSide,
                 height: heroSide,
-                child: PlayButton(playing: playing, color: cs.onSurface, foreground: cs.surface, onTap: onPlayPause),
+                child: PlayButton(playing: playing, onTap: onPlayPause),
               ),
               _innerGap.gap,
               Expanded(

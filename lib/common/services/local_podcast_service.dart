@@ -6,7 +6,6 @@ import 'dart:ui' as ui;
 import 'package:podmatz/podmatz.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
 import 'package:path/path.dart' as p;
 import 'package:permission_handler/permission_handler.dart';
 
@@ -72,13 +71,6 @@ class LocalPodcastService {
             final fileName = p.basenameWithoutExtension(entity.path);
             final parentFolder = p.basename(entity.parent.path);
 
-            // Generate seed color based on parent folder name
-            final int hash = parentFolder.hashCode;
-            final Color seedColor = Color((hash & 0xFFFFFF) | 0xFF000000);
-
-            final stat = entity.statSync();
-            final dateStr = '${stat.modified.day}/${stat.modified.month}/${stat.modified.year}';
-
             final String channelName = parentFolder.isEmpty || parentFolder == p.basename(folderPath) ? '' : parentFolder;
 
             // Search for local cover image file or embedded ID3 APIC artwork & duration
@@ -106,10 +98,7 @@ class LocalPodcastService {
             episodes.add(
               Episode(
                 channel: channelName,
-                host: '',
                 title: episodeTitle,
-                date: dateStr,
-                seed: seedColor,
                 image: coverImagePath,
                 imageBytes: coverBytes,
                 total: episodeDuration,

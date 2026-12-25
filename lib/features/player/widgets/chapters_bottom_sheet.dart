@@ -10,7 +10,7 @@ class ChaptersBottomSheet extends StatelessWidget {
   final bool isCurrent;
 
   static void show(BuildContext context, Episode episode, Duration currentPos, bool isCurrent) {
-    final ColorScheme cs = episode.scheme(context);
+    final ColorScheme cs = Theme.of(context).colorScheme;
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
@@ -32,7 +32,7 @@ class ChaptersBottomSheet extends StatelessWidget {
           (ep) => ep.filePath == episode.filePath,
           orElse: () => playerState.currentEpisode?.filePath == episode.filePath ? playerState.currentEpisode! : episode,
         );
-        final ColorScheme cs = activeEpisode.scheme(context);
+        final ColorScheme cs = Theme.of(context).colorScheme;
 
         return DraggableScrollableSheet(
           initialChildSize: 0.6,
@@ -88,7 +88,6 @@ class ChaptersBottomSheet extends StatelessWidget {
                                           chapter: chapter,
                                           index: index,
                                           isActive: isActive,
-                                          scheme: cs,
                                           onEdit: () {
                                             AddChapterDialog.show(
                                               context,

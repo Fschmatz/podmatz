@@ -112,14 +112,6 @@ class PreferencesHelper {
     await _prefs!.setBool(AppValues.prefKeyCompactCards, enabled);
   }
 
-  static Future<bool> isDarkMode() async {
-    return _prefs!.getBool(AppValues.prefKeyThemeModeDark) ?? false;
-  }
-
-  static Future<void> setDarkMode(bool isDark) async {
-    await _prefs!.setBool(AppValues.prefKeyThemeModeDark, isDark);
-  }
-
   static Future<bool> getSkipSilence() async {
     return _prefs!.getBool(AppValues.prefKeySkipSilence) ?? false;
   }

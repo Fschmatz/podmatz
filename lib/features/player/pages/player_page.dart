@@ -3,14 +3,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class PlayerPage extends StatefulWidget {
-  const PlayerPage({super.key, required this.episode, this.fromChannel = false});
+  const PlayerPage({super.key, required this.episode});
 
   final Episode episode;
-  final bool fromChannel;
 
-  static Route<void> route(Episode episode, {bool fromChannel = false}) {
+  static Route<void> route(Episode episode) {
     return MaterialPageRoute<void>(
-      builder: (context) => PlayerPage(episode: episode, fromChannel: fromChannel),
+      builder: (context) => PlayerPage(episode: episode),
     );
   }
 
@@ -27,7 +26,7 @@ class _PlayerPageState extends State<PlayerPage> {
       bloc: locator<AudioPlayerCubit>(),
       builder: (context, playerState) {
         final Episode pageEpisode = playerState.episodes.firstWhere((ep) => ep.filePath == widget.episode.filePath, orElse: () => widget.episode);
-        final ColorScheme cs = pageEpisode.scheme(context);
+        final ColorScheme cs = Theme.of(context).colorScheme;
         final TextTheme tt = Theme.of(context).textTheme;
 
         final bool isCurrent = playerState.currentEpisode?.filePath == pageEpisode.filePath;
@@ -132,7 +131,6 @@ class _PlayerPageState extends State<PlayerPage> {
                 if (pageEpisode.chapters.isNotEmpty) ...[
                   12.gap,
                   CurrentChapterCard(
-                    scheme: cs,
                     currentChapterTitle: currentChapter?.title,
                     chaptersCount: pageEpisode.chapters.length,
                     onTap: () => ChaptersBottomSheet.show(context, pageEpisode, displayPos, isCurrent),
@@ -171,7 +169,6 @@ class _PlayerPageState extends State<PlayerPage> {
                 _InteractiveSeekBar(
                   value: sliderValue,
                   max: maxSeconds,
-                  scheme: cs,
                   onChanged: (val) {
                     setState(() {
                       _dragValue = val;
@@ -190,7 +187,6 @@ class _PlayerPageState extends State<PlayerPage> {
                 ),
                 24.gap,
                 PlayerControls(
-                  scheme: cs,
                   playing: isPlaying,
                   seekIntervalSeconds: playerState.seekIntervalSeconds,
                   onPlayPause: () {
@@ -228,17 +224,16 @@ class _PlayerPageState extends State<PlayerPage> {
 }
 
 class _InteractiveSeekBar extends StatelessWidget {
-  const _InteractiveSeekBar({required this.value, required this.max, required this.scheme, required this.onChanged, required this.onChangeEnd});
+  const _InteractiveSeekBar({required this.value, required this.max, required this.onChanged, required this.onChangeEnd});
 
   final double value;
   final double max;
-  final ColorScheme scheme;
   final ValueChanged<double> onChanged;
   final ValueChanged<double> onChangeEnd;
 
   @override
   Widget build(BuildContext context) {
-    final ColorScheme cs = scheme;
+    final ColorScheme cs = Theme.of(context).colorScheme;
 
     return SliderTheme(
       data: SliderThemeData(

@@ -1,5 +1,6 @@
 import 'package:audio_service/audio_service.dart';
 import 'package:audio_session/audio_session.dart';
+import 'package:easy_dynamic_theme/easy_dynamic_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:podmatz/podmatz.dart';
 
@@ -38,10 +39,11 @@ void main() async {
     return FriendlyErrorView(details: details);
   };
 
-  final isDark = await PreferencesHelper.isDarkMode();
-  final initialThemeMode = isDark ? ThemeMode.dark : ThemeMode.light;
+  setupLocator();
 
-  setupLocator(initialThemeMode: initialThemeMode);
-
-  runApp(const App());
+  runApp(
+    EasyDynamicThemeWidget(
+      child: const App(),
+    ),
+  );
 }

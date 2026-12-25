@@ -89,71 +89,65 @@ class _HomePageState extends State<HomePage> {
 
         return Scaffold(
           appBar: const HomeAppBar(),
-          body: Stack(
+          body: Column(
             children: [
-              BlocBuilder<AudioPlayerCubit, AudioPlayerState>(
-                bloc: locator<AudioPlayerCubit>(),
-                buildWhen: (prev, curr) =>
-                    prev.episodes != curr.episodes ||
-                    prev.groupFoldersView != curr.groupFoldersView ||
-                    prev.isPlaying != curr.isPlaying ||
-                    prev.currentEpisode?.filePath != curr.currentEpisode?.filePath,
-                builder: (context, listState) {
-                  final List<Episode> listEpisodes = [...listState.episodes]..sort((a, b) => a.title.toLowerCase().compareTo(b.title.toLowerCase()));
+              Expanded(
+                child: BlocBuilder<AudioPlayerCubit, AudioPlayerState>(
+                  bloc: locator<AudioPlayerCubit>(),
+                  buildWhen: (prev, curr) =>
+                      prev.episodes != curr.episodes ||
+                      prev.groupFoldersView != curr.groupFoldersView ||
+                      prev.isPlaying != curr.isPlaying ||
+                      prev.currentEpisode?.filePath != curr.currentEpisode?.filePath,
+                  builder: (context, listState) {
+                    final List<Episode> listEpisodes = [...listState.episodes]
+                      ..sort((a, b) => a.title.toLowerCase().compareTo(b.title.toLowerCase()));
 
-                  final bool hasPlayer = listState.currentEpisode != null || listEpisodes.isNotEmpty;
-                  final double listBottomPadding = BottomPadding.of(context) + (hasPlayer ? 136 : 16);
+                    final double listBottomPadding = playing != null ? 16 : BottomPadding.of(context) + 16;
 
-                  if (!listState.groupFoldersView) {
-                    return HomeList(
+                    if (!listState.groupFoldersView) {
+                      return HomeList(
+                        episodes: listEpisodes,
+                        currentEpisodeFilePath: listState.currentEpisode?.filePath,
+                        bottomPadding: listBottomPadding,
+                        onEpisodeTap: (ep) => _openPlayer(context, ep),
+                        onEpisodeLongPress: _onEpisodeLongPress,
+                      );
+                    }
+
+                    return HomeFolderList(
                       episodes: listEpisodes,
                       currentEpisodeFilePath: listState.currentEpisode?.filePath,
                       bottomPadding: listBottomPadding,
                       onEpisodeTap: (ep) => _openPlayer(context, ep),
                       onEpisodeLongPress: _onEpisodeLongPress,
                     );
-                  }
-
-                  return HomeFolderList(
-                    episodes: listEpisodes,
-                    currentEpisodeFilePath: listState.currentEpisode?.filePath,
-                    bottomPadding: listBottomPadding,
-                    onEpisodeTap: (ep) => _openPlayer(context, ep),
-                    onEpisodeLongPress: _onEpisodeLongPress,
-                  );
-                },
+                  },
+                ),
               ),
               if (playing != null)
-                Positioned(
-                  left: 16,
-                  right: 16,
-                  bottom: BottomPadding.of(context) + 8,
-                  child: Builder(
-                    builder: (context) {
-                      final bool isCurrentCard = state.currentEpisode?.filePath == playing.filePath;
-                      final Duration currentPos = isCurrentCard && state.position.inSeconds > 0 ? state.position : playing.listened;
-                      final Duration totalDur = isCurrentCard && state.duration.inSeconds > 0 ? state.duration : playing.total;
-                      final Duration remaining = totalDur > currentPos ? totalDur - currentPos : Duration.zero;
-                      final double cardProgress = totalDur.inSeconds > 0 ? (currentPos.inSeconds / totalDur.inSeconds).clamp(0.0, 1.0) : 0.0;
+                Builder(
+                  builder: (context) {
+                    final bool isCurrentCard = state.currentEpisode?.filePath == playing.filePath;
+                    final Duration currentPos = isCurrentCard && state.position.inSeconds > 0 ? state.position : playing.listened;
+                    final Duration totalDur = isCurrentCard && state.duration.inSeconds > 0 ? state.duration : playing.total;
+                    final Duration remaining = totalDur > currentPos ? totalDur - currentPos : Duration.zero;
 
-                      return GestureDetector(
-                        onTap: () => _openPlayer(context, playing),
-                        child: HomeMiniPlayerCard(
-                          scheme: playing.scheme(context),
-                          channel: playing.channel,
-                          title: playing.title,
-                          progress: cardProgress,
-                          position: currentPos,
-                          timeLeft: remaining,
-                          totalTime: totalDur,
-                          playing: state.isPlaying && state.currentEpisode?.filePath == playing.filePath,
-                          onPlayPause: () {
-                            locator<AudioPlayerCubit>().playEpisode(playing);
-                          },
-                        ),
-                      );
-                    },
-                  ),
+                    return GestureDetector(
+                      onTap: () => _openPlayer(context, playing),
+                      child: HomeMiniPlayerCard(
+                        channel: playing.channel,
+                        title: playing.title,
+                        position: currentPos,
+                        timeLeft: remaining,
+                        totalTime: totalDur,
+                        playing: state.isPlaying && state.currentEpisode?.filePath == playing.filePath,
+                        onPlayPause: () {
+                          locator<AudioPlayerCubit>().playEpisode(playing);
+                        },
+                      ),
+                    );
+                  },
                 ),
             ],
           ),

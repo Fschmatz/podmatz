@@ -2,16 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:podmatz/podmatz.dart';
 
 class CurrentChapterCard extends StatelessWidget {
-  const CurrentChapterCard({super.key, required this.scheme, required this.chaptersCount, required this.onTap, this.currentChapterTitle});
+  const CurrentChapterCard({super.key, required this.chaptersCount, required this.onTap, this.currentChapterTitle});
 
-  final ColorScheme scheme;
   final int chaptersCount;
   final VoidCallback onTap;
   final String? currentChapterTitle;
 
   @override
   Widget build(BuildContext context) {
-    final ColorScheme cs = scheme;
+    final ColorScheme cs = Theme.of(context).colorScheme;
     final TextTheme tt = Theme.of(context).textTheme;
 
     return InkWell(

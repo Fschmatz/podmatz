@@ -11,7 +11,6 @@ class SmoothImage extends StatelessWidget {
     this.width,
     this.height,
     this.placeholderColor,
-    this.placeholderChild,
     this.errorChild,
   });
 
@@ -21,7 +20,6 @@ class SmoothImage extends StatelessWidget {
   final double? width;
   final double? height;
   final Color? placeholderColor;
-  final Widget? placeholderChild;
   final Widget? errorChild;
 
   @override

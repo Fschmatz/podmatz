@@ -240,11 +240,6 @@ class AudioPlayerCubit extends Cubit<AudioPlayerState> {
     }
   }
 
-  Future<void> loadSavedSeekInterval() async {
-    final interval = await PreferencesHelper.getSeekIntervalSeconds();
-    emit(state.copyWith(seekIntervalSeconds: interval));
-  }
-
   Future<void> setSeekInterval(int seconds) async {
     if (seconds <= 0) return;
     await PreferencesHelper.setSeekIntervalSeconds(seconds);
@@ -435,50 +430,11 @@ class AudioPlayerCubit extends Cubit<AudioPlayerState> {
     }
   }
 
-  Future<void> selectEpisode(Episode episode) async {
-    if (episode.filePath == null) return;
-    if (state.currentEpisode?.filePath == episode.filePath) {
-      if (state.position == Duration.zero && episode.listened > Duration.zero) {
-        emit(state.copyWith(position: episode.listened));
-      }
-      return;
-    }
-
-    await _persistPosition();
-
-    await PreferencesHelper.setLastPlayedPath(episode.filePath!);
-    final savedPosSec = await PreferencesHelper.getEpisodePositionSeconds(episode.filePath!);
-    final initialPos = Duration(seconds: savedPosSec) > Duration.zero ? Duration(seconds: savedPosSec) : episode.listened;
-
-    final updatedCurrent = episode.copyWith(listened: initialPos);
-
-    emit(state.copyWith(currentEpisode: updatedCurrent, position: initialPos, duration: updatedCurrent.total, isPlaying: false));
-
-    final effectiveSpeed = updatedCurrent.customSpeed ?? state.playbackSpeed;
-    final effectiveSkipSilence = updatedCurrent.skipSilenceOverride ?? state.skipSilence;
-
-    final mediaItem = _createMediaItem(updatedCurrent);
-    try {
-      await _handler.prepareAndPlay(
-        item: mediaItem,
-        filePath: episode.filePath!,
-        initialPosition: initialPos,
-        speed: effectiveSpeed,
-        skipSilence: effectiveSkipSilence,
-        autoPlay: false,
-      );
-      _isSourceLoaded = true;
-    } catch (_) {
-      _isSourceLoaded = false;
-    }
-  }
-
   MediaItem _createMediaItem(Episode episode) {
     return MediaItem(
       id: episode.filePath!,
       album: 'Podmatz',
       title: episode.title,
-      artist: episode.host,
       duration: state.duration > Duration.zero ? state.duration : episode.total,
     );
   }

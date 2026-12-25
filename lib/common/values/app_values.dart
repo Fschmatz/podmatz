@@ -1,6 +1,6 @@
 abstract final class AppValues {
   static const String title = 'Podmatz';
-  static const String version = '1.3.7';
+  static const String version = '1.3.8';
   static const String rootFolderName = 'Vários';
 
   // Presets
@@ -24,7 +24,6 @@ abstract final class AppValues {
   static const String prefKeyCompactCards = 'compact_cards';
   static const String prefKeySkipSilence = 'skip_silence';
   static const String prefKeyCachedEpisodes = 'cached_episodes';
-  static const String prefKeyThemeModeDark = 'theme_mode_dark';
 
   static String prefEpisodePosKey(String path) => 'pos_${path.hashCode}';
 

@@ -8,7 +8,7 @@ class EpisodeSettingsBottomSheet extends StatefulWidget {
   final Episode episode;
 
   static void show(BuildContext context, {required Episode episode}) {
-    final ColorScheme cs = episode.scheme(context);
+    final ColorScheme cs = Theme.of(context).colorScheme;
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -55,7 +55,7 @@ class _EpisodeSettingsBottomSheetState extends State<EpisodeSettingsBottomSheet>
           (ep) => ep.filePath == widget.episode.filePath,
           orElse: () => playerState.currentEpisode?.filePath == widget.episode.filePath ? playerState.currentEpisode! : widget.episode,
         );
-        final ColorScheme cs = activeEpisode.scheme(context);
+        final ColorScheme cs = Theme.of(context).colorScheme;
         final bool isCustomSpeed = activeEpisode.customSpeed != null;
         final double effectiveSpeed = activeEpisode.customSpeed ?? playerState.playbackSpeed;
         final bool hasSkipSilenceOverride = activeEpisode.skipSilenceOverride != null;

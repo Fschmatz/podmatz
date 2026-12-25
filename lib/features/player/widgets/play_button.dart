@@ -8,14 +8,10 @@ class PlayButton extends StatefulWidget {
   const PlayButton({
     super.key,
     required this.playing,
-    required this.color,
-    required this.foreground,
     required this.onTap,
   });
 
   final bool playing;
-  final Color color;
-  final Color foreground;
   final VoidCallback onTap;
 
   @override

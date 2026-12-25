@@ -1,3 +1,4 @@
+import 'package:easy_dynamic_theme/easy_dynamic_theme.dart';
 import 'package:podmatz/podmatz.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -134,6 +135,14 @@ class _BodyState extends State<_Body> {
     if (mounted) setState(() => _isScanning = false);
   }
 
+  String _formatThemeMode(ThemeMode? themeMode) {
+    return switch (themeMode) {
+      ThemeMode.light => 'Claro',
+      ThemeMode.dark => 'Escuro',
+      ThemeMode.system || null => 'Padrão do sistema',
+    };
+  }
+
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<AudioPlayerCubit, AudioPlayerState>(
@@ -176,22 +185,16 @@ class _BodyState extends State<_Body> {
             SectionSegmentedWidgetList(
               title: 'Aparência',
               children: [
-                BlocBuilder<ThemeModeCubit, ThemeMode>(
-                  bloc: locator<ThemeModeCubit>(),
-                  builder: (context, themeMode) {
-                    return SwitchListTile(
-                      secondary: const Icon(Icons.brightness_6_outlined),
-                      title: const Text('Tema Escuro'),
-                      thumbIcon: const WidgetStateProperty<Icon?>.fromMap({
-                        WidgetState.selected: Icon(Icons.dark_mode_rounded),
-                        WidgetState.any: Icon(Icons.light_mode_rounded),
-                      }),
-                      value: themeMode == ThemeMode.dark,
-                      onChanged: (_) {
-                        locator<ThemeModeCubit>().toggle();
-                      },
-                    );
-                  },
+                ListTile(
+                  leading: const Icon(Icons.brightness_6_outlined),
+                  title: const Text('Tema do App'),
+                  subtitle: Text(_formatThemeMode(EasyDynamicTheme.of(context).themeMode)),
+                  onTap: () => showDialog<void>(
+                    context: context,
+                    builder: (BuildContext context) {
+                      return const DialogSelectTheme();
+                    },
+                  ),
                 ),
                 SwitchListTile(
                   secondary: const Icon(Icons.folder_copy_outlined),

@@ -116,7 +116,7 @@ class _HomeFolderListState extends State<HomeFolderList> {
         return Padding(
           padding: const EdgeInsets.only(bottom: 8),
           child: Material(
-            color: isExpanded ? cs.primaryContainer.withValues(alpha: 0.35) : cs.surfaceContainer,
+            color: isExpanded ? cs.primaryContainer.withValues(alpha: 0.5) : cs.surfaceContainer,
             borderRadius: BorderRadius.circular(AppValues.defaultBorderRadius),
             clipBehavior: Clip.antiAlias,
             child: Column(
